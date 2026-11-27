@@ -4,7 +4,7 @@
 // simulated flight set window.__shotReady so the capture is reproducible.
 // These scenes are the game's own code running, never a still image.
 
-import { MISSIONS } from './config.js';
+
 
 // Staged states: [mission, plane pose, camera view, HUD note].
 const SHOTS = {
@@ -41,7 +41,7 @@ const SHOTS = {
   },
 };
 
-export function parseShot() {
+function parseShot() {
   const q = new URLSearchParams(window.location.search);
   const name = q.get('shot');
   if (!name || !SHOTS[name]) return null;
@@ -49,7 +49,7 @@ export function parseShot() {
 }
 
 // Apply a shot scene to a fresh game: returns { missionIndex, view }.
-export function applyShot(game, shot) {
+function applyShot(game, shot) {
   if (shot.mission === null) return { missionIndex: -1, view: 'menu' };
   const mission = MISSIONS[shot.mission];
   game.startMission(shot.mission);
@@ -66,7 +66,7 @@ export function applyShot(game, shot) {
 }
 
 // Called every frame in shot mode: after the staged flight time, flag ready.
-export function shotTick(shot, elapsed) {
+function shotTick(shot, elapsed) {
   if (window.__shotReady) return;
   if (elapsed >= (shot.flySeconds || 1.5)) window.__shotReady = true;
 }

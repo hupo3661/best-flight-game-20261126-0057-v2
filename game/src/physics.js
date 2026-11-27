@@ -3,12 +3,12 @@
 // from the pilot's inputs. Arcade-tuned, but with real trade-offs: speed
 // buys control authority, pitch costs speed, and slow flight stalls.
 
-import { PLANE, WORLD } from './config.js';
-import { heightAt, isOnRunway } from './terrain.js';
-import { clamp } from './random.js';
+
+
+
 
 // Fresh state for a mission start pose.
-export function freshState(start) {
+function freshState(start) {
   return {
     x: start.x,
     y: start.y,
@@ -33,7 +33,7 @@ export function freshState(start) {
 }
 
 // Unit forward vector from heading/pitch. Heading 0 = +Z (north), pitch > 0 = up.
-export function forwardVector(heading, pitch) {
+function forwardVector(heading, pitch) {
   const cp = Math.cos(pitch);
   return {
     x: Math.sin(heading) * cp,
@@ -43,7 +43,7 @@ export function forwardVector(heading, pitch) {
 }
 
 // Right and up vectors of the airframe, with roll applied.
-export function frameVectors(heading, pitch, roll) {
+function frameVectors(heading, pitch, roll) {
   const f = forwardVector(heading, pitch);
   // Right = up x forward, normalised: (f.z, 0, -f.x).
   let rx = f.z;
@@ -78,7 +78,7 @@ export function frameVectors(heading, pitch, roll) {
 
 // One physics step. `input` = { pitch: -1..1, roll: -1..1, throttleDelta }.
 // Returns an event string ('crash' | 'landed' | '') for the game to react to.
-export function stepPhysics(s, input, dt) {
+function stepPhysics(s, input, dt) {
   if (s.crashed || s.landed) return '';
   s.time += dt;
 
@@ -207,6 +207,6 @@ export function stepPhysics(s, input, dt) {
 }
 
 // Height above the ground right now.
-export function altitudeAgl(s) {
+function altitudeAgl(s) {
   return Math.max(0, s.y - heightAt(s.x, s.z));
 }

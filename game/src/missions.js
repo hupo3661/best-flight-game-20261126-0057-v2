@@ -3,12 +3,12 @@
 // and how many points it is worth. The three missions share the world
 // and the plane; each one scores a different kind of flying.
 
-import { RING_COURSE, RING_RADIUS, DROP_ZONES, DROP_RADIUS } from './config.js';
-import { altitudeAgl, forwardVector } from './physics.js';
-import { heightAt } from './terrain.js';
-import { clamp } from './random.js';
 
-export function freshMission(missionId) {
+
+
+
+
+function freshMission(missionId) {
   if (missionId === 'rings') {
     return {
       id: 'rings',
@@ -69,7 +69,7 @@ function crossedRing(prev, now, ring) {
 }
 
 // Objective line shown at the top of the HUD.
-export function objectiveText(m, s) {
+function objectiveText(m, s) {
   if (m.id === 'rings') {
     if (m.done) return m.result;
     return `Ring ${m.nextRing + 1} of ${m.rings.length} — fly through the gold ring`;
@@ -84,7 +84,7 @@ export function objectiveText(m, s) {
 }
 
 // Step the mission. `prev` is the plane state before this physics step.
-export function stepMission(m, s, prev, events, dt = 1 / 60) {
+function stepMission(m, s, prev, events, dt = 1 / 60) {
   if (m.done) return;
   if (m.id === 'rings') {
     const ring = m.rings[m.nextRing];
@@ -157,7 +157,7 @@ function stepCrate(crate, dt) {
 
 // Where a crate released right now would land, so the HUD can show a
 // bombsight marker. Same physics as the real fall, stepped coarsely.
-export function predictCrateLanding(s) {
+function predictCrateLanding(s) {
   const f = forwardVector(s.heading, s.pitch);
   const crate = {
     x: s.x,
@@ -177,7 +177,7 @@ export function predictCrateLanding(s) {
   return { x: crate.x, z: crate.z };
 }
 
-export function dropCrate(m, s) {
+function dropCrate(m, s) {
   if (m.id !== 'supply' || m.dropsLeft <= 0) return false;
   const agl = altitudeAgl(s);
   const zone = nearestZone(m, s);
@@ -230,7 +230,7 @@ function nearestZone(m, s) {
 }
 
 // Score a landing: centreline, softness and speed. Called once at touchdown.
-export function scoreLanding(m, s) {
+function scoreLanding(m, s) {
   if (m.id === 'landing' && m.landingScored) return 0;
   m.landingScored = true;
   const centre = clamp(1 - Math.abs(s.x) / 18, 0, 1);

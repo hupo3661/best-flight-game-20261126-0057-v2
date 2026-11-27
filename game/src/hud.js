@@ -3,8 +3,8 @@
 // a compass strip, an artificial horizon, throttle/fuel/damage gauges and
 // the mission line — plus the cockpit dashboard in cockpit view.
 
-import { PALETTE } from './config.js';
-import { clamp } from './random.js';
+
+
 
 function fmt(n) {
   return String(Math.round(n));
@@ -16,7 +16,7 @@ function headingLabel(deg) {
 }
 
 // Compass strip across the top: ticks every 15 deg, labels every 45.
-export function drawCompass(ctx, w, headingDeg) {
+function drawCompass(ctx, w, headingDeg) {
   const y = 26;
   const pxPerDeg = 4.2;
   ctx.save();
@@ -60,7 +60,7 @@ export function drawCompass(ctx, w, headingDeg) {
 }
 
 // Left tape: airspeed in m/s (and knots underneath).
-export function drawSpeedTape(ctx, h, speed) {
+function drawSpeedTape(ctx, h, speed) {
   const x = 14;
   const top = 70;
   const bottom = h - 130;
@@ -103,7 +103,7 @@ export function drawSpeedTape(ctx, h, speed) {
 }
 
 // Right tape: altitude above sea level, with AGL underneath.
-export function drawAltitudeTape(ctx, w, h, altMsl, agl) {
+function drawAltitudeTape(ctx, w, h, altMsl, agl) {
   const x = w - 82;
   const top = 70;
   const bottom = h - 130;
@@ -150,7 +150,7 @@ export function drawAltitudeTape(ctx, w, h, altMsl, agl) {
 }
 
 // Artificial horizon: a small round attitude indicator, bottom centre.
-export function drawAttitude(ctx, w, h, pitch, roll) {
+function drawAttitude(ctx, w, h, pitch, roll) {
   const cx = w / 2;
   const cy = h - 78;
   const r = 52;
@@ -220,7 +220,7 @@ export function drawAttitude(ctx, w, h, pitch, roll) {
 }
 
 // Bottom-left cluster: throttle, fuel, damage, gear.
-export function drawEngineCluster(ctx, w, h, s) {
+function drawEngineCluster(ctx, w, h, s) {
   const x = 16;
   const y = h - 118;
   ctx.save();
@@ -266,7 +266,7 @@ function roundRect(ctx, x, y, w, h, r) {
 }
 
 // Top-right: mission objective (wrapped to two lines), timer, score.
-export function drawMissionPanel(ctx, w, objective, time, score, extra) {
+function drawMissionPanel(ctx, w, objective, time, score, extra) {
   const x = w - 300;
   const lines = wrapLines(ctx, objective, 272);
   const panelH = 62 + lines.length * 18 + (extra ? 20 : 0);
@@ -311,7 +311,7 @@ function wrapLines(ctx, text, maxWidth) {
 }
 
 // Centre flash message (ring scored, warnings, results).
-export function drawCentreMessage(ctx, w, h, text, subtext) {
+function drawCentreMessage(ctx, w, h, text, subtext) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
@@ -333,7 +333,7 @@ export function drawCentreMessage(ctx, w, h, text, subtext) {
 }
 
 // Stall warning, flashing red at the top centre.
-export function drawStallWarning(ctx, w, time) {
+function drawStallWarning(ctx, w, time) {
   if (Math.floor(time * 4) % 2 === 0) return;
   ctx.save();
   ctx.textAlign = 'center';
@@ -344,7 +344,7 @@ export function drawStallWarning(ctx, w, time) {
 }
 
 // Cockpit view: a lit dashboard along the bottom with round dials.
-export function drawCockpitPanel(ctx, w, h, s, agl, headingDeg) {
+function drawCockpitPanel(ctx, w, h, s, agl, headingDeg) {
   ctx.save();
   // Panel body.
   const grad = ctx.createLinearGradient(0, h - 150, 0, h);

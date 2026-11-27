@@ -3,7 +3,7 @@
 // and the trees are identical on every run (and in every screenshot).
 
 // mulberry32: small, fast, deterministic.
-export function makeRng(seed) {
+function makeRng(seed) {
   let a = seed >>> 0;
   return function rng() {
     a |= 0;
@@ -25,7 +25,7 @@ function smooth(t) {
 }
 
 // 2D value noise in [-1, 1], continuous across integer lattice points.
-export function valueNoise(x, z, seed) {
+function valueNoise(x, z, seed) {
   const ix = Math.floor(x);
   const iz = Math.floor(z);
   const fx = x - ix;
@@ -42,7 +42,7 @@ export function valueNoise(x, z, seed) {
 }
 
 // Fractal brownian motion: layered value noise, 4 octaves.
-export function fbm(x, z, seed) {
+function fbm(x, z, seed) {
   let sum = 0;
   let amp = 0.5;
   let freq = 1;
@@ -54,15 +54,15 @@ export function fbm(x, z, seed) {
   return sum;
 }
 
-export function clamp(v, lo, hi) {
+function clamp(v, lo, hi) {
   return v < lo ? lo : v > hi ? hi : v;
 }
 
-export function lerp(a, b, t) {
+function lerp(a, b, t) {
   return a + (b - a) * t;
 }
 
-export function smoothstep(edge0, edge1, x) {
+function smoothstep(edge0, edge1, x) {
   const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
   return t * t * (3 - 2 * t);
 }

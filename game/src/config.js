@@ -1,10 +1,10 @@
 // Sky Courier — tuning, palette and mission definitions.
 // One job: every number the rest of the game agrees on lives here.
 
-export const GAME_TITLE = 'SKY COURIER';
-export const GAME_SUBTITLE = 'Ridge Run · a bush-plane flight game';
+const GAME_TITLE = 'SKY COURIER';
+const GAME_SUBTITLE = 'Ridge Run · a bush-plane flight game';
 
-export const WORLD = {
+const WORLD = {
   seed: 20261126,
   // Runway: flat strip along Z at x = 0, from z = -400 to z = 400.
   runwayHalfWidth: 18,
@@ -16,7 +16,7 @@ export const WORLD = {
   worldRadius: 3200,
 };
 
-export const PLANE = {
+const PLANE = {
   maxSpeed: 135, // m/s at full throttle, level flight
   cruiseSpeed: 78,
   stallSpeed: 32,
@@ -33,7 +33,7 @@ export const PLANE = {
   damageLimit: 100,
 };
 
-export const CAMERA = {
+const CAMERA = {
   chaseDistance: 16,
   chaseHeight: 4.5,
   cockpitForward: 1.6,
@@ -43,21 +43,26 @@ export const CAMERA = {
 };
 
 // Warm late-afternoon alpine valley: one coherent palette.
-export const PALETTE = {
+const PALETTE = {
   skyTop: '#2f6fb4',
   skyMid: '#7fb2dd',
   skyHorizon: '#f6cf96',
   sun: '#fff3c4',
   sunGlow: 'rgba(255, 214, 130, 0.55)',
-  grassLow: '#5d8a46',
-  grassHigh: '#7fae5c',
+  grassLow: '#4f8439',
+  grassHigh: '#8cbb60',
   rock: '#8a7f74',
   rockDark: '#6e635a',
   snow: '#eef3f6',
-  sand: '#c9b183',
-  water: '#3f7fa8',
+  sand: '#dec088',
+  water: '#2b78ad',
   forest: '#2f5d33',
   forestDark: '#24492a',
+  trunk: '#6b4a2f',
+  peakFar: '#9db6d4',
+  peakNear: '#7e9cc0',
+  peakShade: '#64809f',
+  ringHalo: 'rgba(255, 201, 60, 0.16)',
   runway: '#3a3d42',
   runwayEdge: '#e8e8e8',
   ring: '#ffc93c',
@@ -73,7 +78,7 @@ export const PALETTE = {
 };
 
 // The three missions. Same valley, same plane, different goals.
-export const MISSIONS = [
+const MISSIONS = [
   {
     id: 'rings',
     key: '1',
@@ -110,7 +115,7 @@ export const MISSIONS = [
 ];
 
 // Ring course for Ring Run: down the valley, weaving side to side.
-export const RING_COURSE = [
+const RING_COURSE = [
   { x: 40, y: 150, z: -1150 },
   { x: -140, y: 165, z: -820 },
   { x: 150, y: 140, z: -480 },
@@ -120,12 +125,12 @@ export const RING_COURSE = [
   { x: 60, y: 160, z: 880 },
   { x: 0, y: 130, z: 1220 },
 ];
-export const RING_RADIUS = 30;
+const RING_RADIUS = 30;
 
 // Supply drop zones: hamlets on the valley floor, marked with smoke.
-export const DROP_ZONES = [
+const DROP_ZONES = [
   { x: -260, z: -700, name: 'Pine Hamlet' },
   { x: 300, z: 150, name: 'River Hamlet' },
   { x: -180, z: 950, name: 'North Hamlet' },
 ];
-export const DROP_RADIUS = 30;
+const DROP_RADIUS = 30;

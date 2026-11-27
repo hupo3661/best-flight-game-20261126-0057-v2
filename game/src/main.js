@@ -2,26 +2,16 @@
 // One job: own the frame — read input, step physics and missions, draw the
 // scene and the instruments, and keep the score. Everything else is a module.
 
-import { MISSIONS, GAME_TITLE, GAME_SUBTITLE, PALETTE } from './config.js';
-import { freshState, stepPhysics, altitudeAgl } from './physics.js';
-import { freshMission, stepMission, objectiveText, dropCrate, scoreLanding } from './missions.js';
-import { buildTrees, buildClouds } from './terrain.js';
-import { createAudio } from './audio.js';
-import { createInput } from './input.js';
-import { drawScene, drawMenuScene, drawFlightPathMarker } from './render.js';
-import {
-  drawCompass,
-  drawSpeedTape,
-  drawAltitudeTape,
-  drawAttitude,
-  drawEngineCluster,
-  drawMissionPanel,
-  drawCentreMessage,
-  drawStallWarning,
-  drawCockpitPanel,
-} from './hud.js';
-import { parseShot, applyShot, shotTick } from './shots.js';
-import { clamp } from './random.js';
+
+
+
+
+
+
+
+
+
+
 
 const BEST_KEY = 'sky-courier-best-v1';
 
@@ -41,11 +31,21 @@ function saveBest(best) {
   }
 }
 
-export function createGame(canvas) {
+function createGame(canvas) {
   const ctx = canvas.getContext('2d');
   const input = createInput(canvas);
   const audio = createAudio();
-  const scenery = { trees: buildTrees(), clouds: buildClouds() };
+  const scenery = {
+    trees: buildTrees(),
+    clouds: buildClouds(),
+    bushes: buildBushes(),
+    flowers: buildFlowers(),
+    ferns: buildFerns(),
+    houses: buildHouses(),
+    terraces: buildTerraces(),
+    fields: buildFields(),
+    bridges: buildBridges(),
+  };
   const best = loadBest();
 
   const game = {
@@ -72,6 +72,8 @@ export function createGame(canvas) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     game.viewW = window.innerWidth;
     game.viewH = window.innerHeight;
+    VIEW_W = window.innerWidth;
+    VIEW_H = window.innerHeight;
   }
   window.addEventListener('resize', resize);
   resize();
@@ -208,6 +210,55 @@ export function createGame(canvas) {
     if (input.wasPressed('restart')) game.startMission(game.missionIndex);
   }
 
+  function menuLayout(w, h) {
+    if (h < 560 && w >= h) {
+      // Short landscape (phone on its side): one row of cards.
+      const gap = 16;
+      const cardW = Math.min(300, (w - 32 - gap * 2) / 3);
+      const cardH = Math.min(180, h - 196);
+      const y = 96;
+      const x0 = (w - cardW * 3 - gap * 2) / 2;
+      return {
+        compact: true,
+        titleY: 48,
+        subY: 72,
+        cards: MISSIONS.map((mm, i) => ({ x: x0 + i * (cardW + gap), y, w: cardW, h: cardH })),
+        hintY: y + cardH + 28,
+      };
+    }
+    if (w < 820) {
+      // Portrait phone: cards stacked.
+      const cardW = Math.min(336, w - 28);
+      const cardH = 108;
+      const gap = 12;
+      const y0 = 154;
+      return {
+        compact: true,
+        titleY: 66,
+        subY: 94,
+        cards: MISSIONS.map((mm, i) => ({
+          x: (w - cardW) / 2,
+          y: y0 + i * (cardH + gap),
+          w: cardW,
+          h: cardH,
+        })),
+        hintY: y0 + MISSIONS.length * (cardH + gap) + 14,
+      };
+    }
+    const cardW = 300;
+    const gap = 24;
+    const cardH = 190;
+    const y = 190;
+    const x0 = (w - cardW * 3 - gap * 2) / 2;
+    return {
+      compact: false,
+      titleY: 108,
+      subY: 142,
+      cards: MISSIONS.map((mm, i) => ({ x: x0 + i * (cardW + gap), y, w: cardW, h: cardH })),
+      hintY: y + cardH + 44,
+    };
+  }
+
   function drawMenu() {
     const w = game.viewW;
     const h = game.viewH;
@@ -215,53 +266,56 @@ export function createGame(canvas) {
     // Dim the scene a little so the text reads.
     ctx.fillStyle = 'rgba(8, 16, 26, 0.45)';
     ctx.fillRect(0, 0, w, h);
+    const layout = menuLayout(w, h);
     ctx.save();
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
-    ctx.font = '800 64px system-ui, sans-serif';
-    ctx.fillText(GAME_TITLE, w / 2, 108);
+    ctx.font = layout.compact ? '800 40px system-ui, sans-serif' : '800 64px system-ui, sans-serif';
+    ctx.fillText(GAME_TITLE, w / 2, layout.titleY);
     ctx.fillStyle = PALETTE.hudAmber;
-    ctx.font = '600 20px system-ui, sans-serif';
-    ctx.fillText(GAME_SUBTITLE, w / 2, 142);
+    ctx.font = layout.compact ? '600 15px system-ui, sans-serif' : '600 20px system-ui, sans-serif';
+    ctx.fillText(GAME_SUBTITLE, w / 2, layout.subY);
     // Mission cards.
-    const cardW = 300;
-    const gap = 24;
-    const totalW = cardW * 3 + gap * 2;
-    let x = (w - totalW) / 2;
-    const y = 190;
-    const cardH = 190;
-    MISSIONS.forEach((m, i) => {
+    MISSIONS.forEach((mm, i) => {
+      const c = layout.cards[i];
       const selected = i === game.missionIndex;
       ctx.fillStyle = selected ? 'rgba(20, 44, 66, 0.92)' : 'rgba(10, 18, 28, 0.78)';
-      roundRectPath(ctx, x, y, cardW, cardH, 12);
+      roundRectPath(ctx, c.x, c.y, c.w, c.h, 12);
       ctx.fill();
       ctx.strokeStyle = selected ? PALETTE.hudAmber : PALETTE.panelEdge;
       ctx.lineWidth = selected ? 3 : 1;
       ctx.stroke();
       ctx.fillStyle = PALETTE.hudAmber;
       ctx.font = '700 15px system-ui, sans-serif';
-      ctx.fillText(`${m.key} · ${m.name.toUpperCase()}`, x + cardW / 2, y + 34);
+      ctx.fillText(`${mm.key} · ${mm.name.toUpperCase()}`, c.x + c.w / 2, c.y + 30);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '600 14px system-ui, sans-serif';
-      wrapText(ctx, m.tagline, x + cardW / 2, y + 66, cardW - 32, 20);
-      ctx.fillStyle = PALETTE.hudDim;
-      ctx.font = '600 12px system-ui, sans-serif';
-      wrapText(ctx, m.brief, x + cardW / 2, y + 112, cardW - 32, 17);
-      const b = best[m.id];
+      ctx.font = '600 13px system-ui, sans-serif';
+      wrapText(ctx, mm.tagline, c.x + c.w / 2, c.y + 56, c.w - 28, 18);
+      if (c.h >= 180) {
+        ctx.fillStyle = PALETTE.hudDim;
+        ctx.font = '600 12px system-ui, sans-serif';
+        wrapText(ctx, mm.brief, c.x + c.w / 2, c.y + 112, c.w - 32, 17);
+      }
+      const b = best[mm.id];
       ctx.fillStyle = PALETTE.hudGreen;
       ctx.font = '700 13px system-ui, sans-serif';
-      ctx.fillText(b ? `BEST ${b}` : 'NOT FLOWN YET', x + cardW / 2, y + cardH - 18);
-      x += cardW + gap;
+      ctx.fillText(b ? `BEST ${b}` : 'NOT FLOWN YET', c.x + c.w / 2, c.y + c.h - 14);
     });
     ctx.fillStyle = '#ffffff';
-    ctx.font = '600 16px system-ui, sans-serif';
-    ctx.fillText('Press 1 / 2 / 3 to choose a mission — Enter to fly', w / 2, y + cardH + 44);
-    ctx.fillStyle = PALETTE.hudDim;
-    ctx.font = '600 14px system-ui, sans-serif';
+    ctx.font = '600 15px system-ui, sans-serif';
     ctx.fillText(
-      'Arrows or WASD fly · mouse steers too · Shift / Ctrl throttle · G gear · C camera · Space drop · P pause · M mute',
+      layout.compact ? '点一张任务卡开始飞行' : 'Press 1 / 2 / 3 to choose a mission — Enter to fly',
       w / 2,
-      y + cardH + 72,
+      layout.hintY,
+    );
+    ctx.fillStyle = PALETTE.hudDim;
+    ctx.font = '600 13px system-ui, sans-serif';
+    ctx.fillText(
+      layout.compact
+        ? '拖动屏幕操控飞机 · 飞行按钮在右下角'
+        : 'Arrows or WASD fly · mouse steers too · Shift / Ctrl throttle · G gear · C camera · Space drop · P pause · M mute',
+      w / 2,
+      layout.hintY + 26,
     );
     ctx.restore();
   }
@@ -383,11 +437,107 @@ export function createGame(canvas) {
     }
   }
 
+  // --- Touch support for the web trial build -------------------------
+  // Tap a mission card (or the end screen) to start; drag on the canvas
+  // to steer via the input's dedicated touch channel (gentler tuning
+  // below), centred again when the finger lifts.
+  window.__skyGame = game;
+  window.__skyInput = input;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (game.screen === 'menu') {
+      const layout = menuLayout(game.viewW, game.viewH);
+      for (let i = 0; i < layout.cards.length; i++) {
+        const c = layout.cards[i];
+        if (e.clientX >= c.x && e.clientX <= c.x + c.w && e.clientY >= c.y && e.clientY <= c.y + c.h) {
+          input.pressed.delete('action');
+          game.startMission(i);
+          return;
+        }
+      }
+    } else if (game.screen === 'over') {
+      input.pressed.delete('action');
+      game.startMission(game.missionIndex);
+    }
+  });
+  // --- Touch steering ----------------------------------------------
+  // Sensitivity sits midway between the original mapping (full
+  // deflection after a ~90 px drag, which flipped the plane on a light
+  // swipe) and the over-damped pass that followed it (~280 px range,
+  // 14 px deadzone, 1.4-power curve — too sluggish to follow the
+  // finger). Now the drag runs over ~160 px, the first 6 px are a
+  // deadzone, and a 1.2-power response curve gives mid-size drags
+  // clear authority while small drags stay a gentle nudge. The targets
+  // are still capped below full stick (roll 0.78, pitch 0.70), which
+  // caps the pitch/roll rates a touch drag can command; stick() then
+  // smooths and slew-limits the result, so a light drag can never flip
+  // the plane. Sign convention: drag toward where you want the plane
+  // to go — drag up = climb, drag down = descend, drag left = bank
+  // left, drag right = bank right.
+  const TOUCH_RANGE = 160; // px of drag for full deflection
+  const TOUCH_DEAD = 6; // px deadzone around the touch-down point
+  const TOUCH_MAX_ROLL = 0.78;
+  const TOUCH_MAX_PITCH = 0.7;
+  function shapeTouchDrag(px) {
+    const a = Math.abs(px);
+    if (a <= TOUCH_DEAD) return 0;
+    const n = Math.min(1, (a - TOUCH_DEAD) / (TOUCH_RANGE - TOUCH_DEAD));
+    return Math.sign(px) * Math.pow(n, 1.2);
+  }
+  let joyId = null;
+  let joyOX = 0;
+  let joyOY = 0;
+  canvas.addEventListener('touchstart', (e) => {
+    if (game.screen !== 'flying') return;
+    const t = e.changedTouches[0];
+    joyId = t.identifier;
+    joyOX = t.clientX;
+    joyOY = t.clientY;
+    input.touchDown = true;
+    input.touchActive = true;
+    input.touchTargetRoll = 0;
+    input.touchTargetPitch = 0;
+    input.touchRoll = 0;
+    input.touchPitch = 0;
+    e.preventDefault();
+  }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => {
+    if (joyId === null) return;
+    for (const t of e.changedTouches) {
+      if (t.identifier !== joyId) continue;
+      const dx = t.clientX - joyOX;
+      const dy = t.clientY - joyOY;
+      // Signs make the plane follow the finger: dx grows to the right,
+      // so a rightward drag banks right (+roll turns right); clientY
+      // grows downward, so pitch negates dy — an upward drag (dy < 0)
+      // climbs (+pitch is nose-up) and a downward drag descends.
+      input.touchTargetRoll = shapeTouchDrag(dx) * TOUCH_MAX_ROLL;
+      input.touchTargetPitch = -shapeTouchDrag(dy) * TOUCH_MAX_PITCH;
+    }
+    e.preventDefault();
+  }, { passive: false });
+  const joyEnd = (e) => {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyId) {
+        joyId = null;
+        // Targets back to centre; stick() glides the smoothed values
+        // home and then disengages the touch channel on its own.
+        input.touchDown = false;
+        input.touchTargetRoll = 0;
+        input.touchTargetPitch = 0;
+      }
+    }
+  };
+  canvas.addEventListener('touchend', joyEnd);
+  canvas.addEventListener('touchcancel', joyEnd);
+
   requestAnimationFrame(frame);
   return game;
 }
 
-export function boot() {
+function boot() {
   const canvas = document.getElementById('game');
   return createGame(canvas);
 }
+
+boot();
+

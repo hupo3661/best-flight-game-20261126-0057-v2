@@ -2,7 +2,7 @@
 // One job: engine hum, wind, chimes, thuds and alarms from oscillators
 // and filtered noise, so the game ships no audio files at all.
 
-export function createAudio() {
+function createAudio() {
   const audio = {
     ctx: null,
     muted: false,
